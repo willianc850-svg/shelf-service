@@ -1,0 +1,17 @@
+{
+  "name": "Shelf Service — Coleção de Miniaturas",
+  "short_name": "Shelf Service",
+  "description": "Catálogo pessoal de miniaturas de carro com ficha técnica do carro real e lista de desejos.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#15171a",
+  "theme_color": "#15171a",
+  "lang": "pt-BR",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
