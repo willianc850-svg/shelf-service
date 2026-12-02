@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
-<meta name="theme-color" content="#15171a">
+<meta name="theme-color" content="#0e0f11">
 <title>Shelf Service — minha coleção de miniaturas</title>
 <meta name="description" content="Catálogo pessoal de miniaturas de carro, com ficha técnica do carro real e lista de desejos.">
 <link rel="manifest" href="manifest.json">
@@ -33,38 +33,51 @@
 
 <div class="app">
   <header class="header">
-    <div class="header-row">
-      <div>
-        <h1 class="wordmark">SHELF SERVICE<span class="dot">.</span></h1>
-        <p class="tagline" data-i18n="tagline">sua coleção, com ficha técnica</p>
+    <div class="header-lead">
+      <div class="seg layout-seg" id="layout-seg" role="group" data-i18n="layout.label" data-i18n-attr="aria-label" aria-label="Layout">
+        <button type="button" data-layout="grid" data-i18n="layout.grid">Grade</button>
+        <button type="button" data-layout="list" data-i18n="layout.list">Lista</button>
       </div>
-      <button class="icon-btn" id="btn-settings" data-i18n="nav.settings" data-i18n-attr="aria-label" aria-label="Configurações">
-        <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      <button type="button" class="icon-btn" id="btn-tools" aria-expanded="false" aria-controls="tools-panel" data-i18n="nav.tools" data-i18n-attr="aria-label" aria-label="Buscar e filtrar">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <span class="tools-dot" id="tools-dot" hidden></span>
       </button>
     </div>
-
-    <div class="tabs">
-      <button class="tab active" data-tab="cars"><span data-i18n="tab.collection">Coleção</span> <span class="count" id="count-cars"></span></button>
-      <button class="tab" data-tab="wishlist"><span data-i18n="tab.wishlist">Quero ter</span> <span class="count" id="count-wishlist"></span></button>
+    <div class="header-row">
+      <h1 class="screen-title" id="screen-title">Coleção</h1>
     </div>
 
-    <div class="searchbar">
-      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-      <input type="text" id="search-input" placeholder="Buscar por marca, modelo, escala...">
+    <div class="tools-panel" id="tools-panel" hidden>
+      <div class="searchbar">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input type="text" id="search-input" placeholder="Buscar por marca, modelo, escala...">
+      </div>
+      <div class="toolbar" id="toolbar"></div>
+      <div class="stat-strip" id="stat-strip"></div>
     </div>
-
-    <div class="toolbar" id="toolbar"></div>
   </header>
-
-  <div class="stat-strip" id="stat-strip"></div>
 
   <main>
     <div class="grid" id="grid"></div>
     <div class="empty" id="empty" hidden></div>
   </main>
 
-  <button class="fab" id="fab" data-i18n="nav.add" data-i18n-attr="aria-label" aria-label="Adicionar">
-    <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+  <nav class="bottom-nav" data-i18n="nav.main" data-i18n-attr="aria-label" aria-label="Navegação">
+    <button type="button" class="nav-item tab" data-tab="wishlist">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-4-7 4V4a1 1 0 0 1 1-1z"/></svg>
+      <span class="nav-label"><span data-i18n="tab.wishlist">Quero ter</span> <span class="nav-count" id="count-wishlist"></span></span>
+    </button>
+    <button type="button" class="nav-item tab active" data-tab="cars">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="8" rx="1.5"/><rect x="3" y="13" width="8" height="8" rx="1.5"/><rect x="13" y="13" width="8" height="8" rx="1.5"/></svg>
+      <span class="nav-label"><span data-i18n="tab.collection">Coleção</span> <span class="nav-count" id="count-cars"></span></span>
+    </button>
+    <button type="button" class="nav-item" id="btn-settings" data-i18n="nav.adjust" data-i18n-attr="aria-label" aria-label="Ajustes">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      <span class="nav-label" data-i18n="nav.adjust">Ajustes</span>
+    </button>
+  </nav>
+  <button type="button" class="nav-add" id="fab" data-i18n="nav.add" data-i18n-attr="aria-label" aria-label="Adicionar">
+    <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
   </button>
 </div>
 

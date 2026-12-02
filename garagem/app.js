@@ -12,6 +12,7 @@ const ICONS = {
   edit: '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.12 2.12 0 0 1 3 3L12 15l-4 1 1-4z"/></svg>',
   close: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>',
   check: '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>',
+  car: '<svg viewBox="0 0 160 70" width="120" height="52" fill="none" aria-hidden="true"><path d="M18 46h124l-8 10H28z" fill="currentColor" opacity="0.35"/><path d="M28 44c8-16 22-22 40-24 14-1 28 4 46 14l18 8H28z" stroke="currentColor" stroke-width="2"/><circle cx="48" cy="52" r="6" fill="currentColor"/><circle cx="116" cy="52" r="6" fill="currentColor"/></svg>',
 };
 
 const MINI_BRANDS = ['Hot Wheels', 'Matchbox', 'Tomica', 'Majorette', 'Greenlight', 'Maisto', 'Bburago', 'Jada Toys', 'Auto World', 'M2 Machines', 'Kyosho', 'Minichamps', 'Welly', 'Corgi', 'Siku'];
@@ -99,19 +100,17 @@ function knownTags() {
 function cardHtml(item) {
   const photo = item.miniature?.photos?.[0];
   const tags = itemTags(item);
-  const badges = tags.length
-    ? `<div class="card-tags">${tags.map((tag) => `<span class="card-badge">${escapeHtml(tag)}</span>`).join('')}</div>`
-    : '';
-  const linkTag = item.purchaseLink ? `<div class="card-link-tag">${ICONS.link} ${t('card.linkSaved')}</div>` : '';
+  const tagLine = tags.length ? `<p class="card-tags-line">${escapeHtml(tags.join(' · '))}</p>` : '';
+  const linkTag = item.purchaseLink ? `<p class="card-link-tag">${ICONS.link} ${t('card.linkSaved')}</p>` : '';
   return `
-    <button class="card" data-id="${item.id}">
+    <button type="button" class="card" data-id="${item.id}">
       <div class="card-photo">
-        ${badges}
-        ${photo ? `<img src="${photo}" alt="">` : '🚗'}
+        ${photo ? `<img src="${photo}" alt="">` : `<span class="ph-car">${ICONS.car}</span>`}
       </div>
-      <div class="card-body">
+      <div class="card-cap">
+        <p class="card-kicker">${escapeHtml(subOf(item))}</p>
         <p class="card-title">${escapeHtml(titleOf(item))}</p>
-        <p class="card-sub">${escapeHtml(subOf(item))}</p>
+        ${tagLine}
         ${linkTag}
       </div>
     </button>`;
@@ -145,7 +144,6 @@ function renderToolbar() {
   const tags = uniqueValues(items.flatMap(itemTags));
   const brands = uniqueValues(items.map((item) => item.miniature?.brand));
   const scales = uniqueValues(items.map((item) => item.miniature?.scale));
-  const layout = currentLayout();
   $('#toolbar').innerHTML = `
     <div class="toolbar-filters">
       ${filterSelect('filter-tag', t('filter.type'), tags, state.filters.tag)}
@@ -156,10 +154,6 @@ function renderToolbar() {
       <div class="seg">
         <button type="button" data-sort="asc" class="${state.sort === 'asc' ? 'active' : ''}">${t('sort.asc')}</button>
         <button type="button" data-sort="desc" class="${state.sort === 'desc' ? 'active' : ''}">${t('sort.desc')}</button>
-      </div>
-      <div class="seg">
-        <button type="button" data-layout="grid" class="${layout === 'grid' ? 'active' : ''}">${t('layout.grid')}</button>
-        <button type="button" data-layout="list" class="${layout === 'list' ? 'active' : ''}">${t('layout.list')}</button>
       </div>
     </div>`;
 }
@@ -186,7 +180,12 @@ function renderStats() {
 function render() {
   $('#count-cars').textContent = state.cars.length || '';
   $('#count-wishlist').textContent = state.wishlist.length || '';
+  $('#screen-title').textContent = state.tab === 'cars' ? t('tab.collection') : t('tab.wishlist');
+  const filtering = !!(state.query.trim() || state.filters.tag || state.filters.brand || state.filters.scale);
+  $('#tools-dot').hidden = !filtering;
   $$('.tab').forEach((t) => t.classList.toggle('active', t.dataset.tab === state.tab));
+  const layout = currentLayout();
+  $$('#layout-seg [data-layout]').forEach((btn) => btn.classList.toggle('active', btn.dataset.layout === layout));
   $('#search-input').placeholder = state.tab === 'cars' ? t('search.cars') : t('search.wishlist');
 
   renderToolbar();
@@ -672,7 +671,7 @@ function openDetail(tab, item) {
       <button class="icon-btn" id="detail-edit">${ICONS.edit}</button>
     </div>
     <div class="sheet-body">
-      <div class="detail-photo">${m.photos?.[0] ? `<img src="${m.photos[0]}" alt="">` : '🚗'}</div>
+      <div class="detail-photo">${m.photos?.[0] ? `<img src="${m.photos[0]}" alt="">` : ICONS.car}</div>
       ${m.photos?.length > 1 ? `<div class="photo-strip" style="margin-bottom:18px">${m.photos.slice(1).map((p) => `<div class="photo-thumb"><img src="${p}" alt=""></div>`).join('')}</div>` : ''}
 
       <div class="section-label">${t('sec.mini')}</div>
@@ -921,11 +920,12 @@ function wireGlobalEvents() {
 
   $('#toolbar').addEventListener('click', (e) => {
     const sort = e.target.closest('[data-sort]');
-    if (sort) {
-      state.sort = sort.dataset.sort === 'desc' ? 'desc' : 'asc';
-      render();
-      return;
-    }
+    if (!sort) return;
+    state.sort = sort.dataset.sort === 'desc' ? 'desc' : 'asc';
+    render();
+  });
+
+  $('#layout-seg').addEventListener('click', (e) => {
     const layout = e.target.closest('[data-layout]');
     if (!layout) return;
     Settings.set({ layout: layout.dataset.layout === 'list' ? 'list' : 'grid' });
@@ -945,6 +945,13 @@ function wireGlobalEvents() {
 
   $('#fab').addEventListener('click', () => openForm(state.tab));
   $('#btn-settings').addEventListener('click', () => openSettings());
+  $('#btn-tools').addEventListener('click', () => {
+    const panel = $('#tools-panel');
+    const open = panel.hidden;
+    panel.hidden = !open;
+    $('#btn-tools').setAttribute('aria-expanded', open ? 'true' : 'false');
+    if (open) $('#search-input').focus();
+  });
 }
 
 /* ---------------- init ---------------- */

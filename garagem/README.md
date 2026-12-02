@@ -85,6 +85,7 @@ revise antes de salvar.**
 ## 6. Backup e compartilhamento
 
 Em Configurações você tem:
+
 - Exportar **Coleção** ou **Lista de desejos** separadamente em JSON, CSV ou PDF.
 - **Exportar tudo (.zip)** — junta as duas listas em JSON/CSV/PDF mais
   as fotos originais, ideal pra mandar pra alguém ou guardar de backup.
