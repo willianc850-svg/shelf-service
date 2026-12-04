@@ -206,6 +206,7 @@ a { color: inherit; }
 .grid.layout-list .card-kicker,
 .grid.layout-list .card-title,
 .grid.layout-list .card-tags-line { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.grid.layout-list .card-photo img { object-fit: cover; }
 
 /* ---------- Grid de fichas ---------- */
 .grid {
@@ -236,7 +237,7 @@ a { color: inherit; }
   color: var(--text-muted);
   overflow: hidden;
 }
-.card-photo img { width: 100%; height: 100%; object-fit: cover; }
+.card-photo img { width: 100%; height: 100%; object-fit: contain; }
 .card-cap {
   position: absolute;
   left: 0;
