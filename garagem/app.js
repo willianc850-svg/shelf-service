@@ -740,7 +740,11 @@ function settingsHtml(draft) {
       <span style="width:38px"></span>
     </div>
     <div class="sheet-body">
-      <div class="section-label">${t('sec.appearance')}</div>
+      <div class="section-label">${t('sec.update')}</div>
+      <button class="btn btn-primary btn-block" id="btn-update-app">${t('btn.updateApp')}</button>
+      <div class="field-hint" style="margin-top:8px">${t('hint.updateApp')}</div>
+
+      <div class="section-label" style="margin-top:32px">${t('sec.appearance')}</div>
       <div class="field">
         <label>${t('label.language')}</label>
         <select id="s-lang">
@@ -813,8 +817,17 @@ function refreshSettings(sheet) {
   wireSettings(sheet);
 }
 
+async function updateAppShell() {
+  const keys = await caches.keys();
+  await Promise.all(keys.map((key) => caches.delete(key)));
+  location.reload();
+}
+
 function wireSettings(sheet) {
   $('#settings-close', sheet).addEventListener('click', () => closeSheet(sheet));
+  $('#btn-update-app', sheet).addEventListener('click', () => {
+    updateAppShell().catch(() => location.reload());
+  });
 
   $('#s-lang', sheet).addEventListener('change', (e) => {
     Settings.set({ lang: e.target.value === 'en' ? 'en' : 'pt' });
@@ -962,6 +975,13 @@ window.addEventListener('DOMContentLoaded', () => {
   wireGlobalEvents();
   loadAll();
   if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('sw.js').catch(() => {});
+    // Já havia um app instalado: quando a versão nova assumir, recarrega uma vez.
+    // A coleção está no IndexedDB e não entra nesse recarregamento.
+    if (navigator.serviceWorker.controller) {
+      navigator.serviceWorker.addEventListener('controllerchange', () => {
+        window.location.reload();
+      });
+    }
+    navigator.serviceWorker.register('sw.js').then((reg) => reg.update()).catch(() => {});
   }
 });

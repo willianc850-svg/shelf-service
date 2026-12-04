@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Atualizar Shelf Service</title>
+  <style>
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      background: #0e0f11;
+      color: #f2f0ea;
+      font-family: sans-serif;
+      text-align: center;
+      padding: 24px;
+    }
+  </style>
+</head>
+<body>
+  <p>Atualizando o aplicativo. A coleção fica no celular.</p>
+  <script>
+    (async () => {
+      if ('caches' in window) {
+        const keys = await caches.keys();
+        await Promise.all(keys.map((key) => caches.delete(key)));
+      }
+      location.replace('./');
+    })();
+  </script>
+</body>
+</html>
