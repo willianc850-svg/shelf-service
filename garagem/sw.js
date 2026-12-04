@@ -1,7 +1,7 @@
 /* sw.js — cache dos arquivos do app pra funcionar 100% offline.
    Chamadas às APIs de IA (Anthropic/OpenAI/Gemini) nunca passam pelo cache. */
 
-const CACHE_NAME = 'shelf-service-cache-v8';
+const CACHE_NAME = 'shelf-service-cache-v9';
 const ASSETS = [
   './',
   './index.html',
